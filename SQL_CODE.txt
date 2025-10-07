@@ -1,0 +1,106 @@
+#1. Top 10 Best-Selling Products
+SELECT 
+    p.ProductName,
+    SUM(s.Quantity) AS Total_Sold,
+    ROUND(SUM(s.Quantity * p.UnitPrice), 2) AS Total_Revenue
+FROM Sales s
+JOIN Products p ON s.ProductID = p.ProductID
+GROUP BY p.ProductName
+ORDER BY Total_Sold DESC
+LIMIT 10;
+#Insight: Identify which products drive the most revenue — ideal for marketing & restocking focus.
+
+
+
+2#Low Stock Products (Need Reorder)
+SELECT 
+    p.ProductName,
+    i.StockQty,
+    i.ReorderLevel,
+    (i.ReorderLevel - i.StockQty) AS Reorder_Amount
+FROM Inventory i
+JOIN Products p ON i.ProductID = p.ProductID
+WHERE i.StockQty <= i.ReorderLevel
+ORDER BY Reorder_Amount DESC;
+
+#Insight: These products are below or near the reorder level.
+
+
+
+3#Calculate total sales revenue per category
+SELECT 
+    p.Category,
+    ROUND(SUM(s.Quantity * p.UnitPrice), 2) AS Total_Revenue
+FROM Sales s
+JOIN Products p ON s.ProductID = p.ProductID
+GROUP BY p.Category
+ORDER BY Total_Revenue DESC;
+#Insight: Reveals which product category earns the most.
+
+
+
+
+4#Analyze supplier performance (average lead time)
+SELECT 
+    SupplierName,
+    AVG(LeadTimeDays) AS Avg_Lead_Time
+FROM Suppliers
+GROUP BY SupplierName
+ORDER BY Avg_Lead_Time;
+#Insight: Shorter lead times = more efficient suppliers.
+
+
+
+5.Find products with declining sales over months
+SELECT 
+    p.ProductName,
+    DATE_FORMAT(s.SaleDate, '%Y-%m') AS Month,
+    SUM(s.Quantity) AS Monthly_Sales
+FROM Sales s
+JOIN Products p ON s.ProductID = p.ProductID
+GROUP BY p.ProductName, Month
+ORDER BY p.ProductName, Month;
+#Insight: Plot this data to visually identify declining trends.
+
+
+
+
+6#Average daily sales for each product
+SELECT 
+    p.ProductName,
+    ROUND(SUM(s.Quantity) / COUNT(DISTINCT s.SaleDate), 2) AS Avg_Daily_Sales
+FROM Sales s
+JOIN Products p ON s.ProductID = p.ProductID
+GROUP BY p.ProductName
+ORDER BY Avg_Daily_Sales DESC;
+#Insight: Helps estimate reorder frequency and stock planning.
+
+
+
+
+7#Identify slow-moving inventory
+SELECT 
+    p.ProductName,
+    i.StockQty,
+    SUM(s.Quantity) AS Total_Sold
+FROM Inventory i
+JOIN Products p ON i.ProductID = p.ProductID
+LEFT JOIN Sales s ON s.ProductID = p.ProductID
+GROUP BY p.ProductName, i.StockQty
+HAVING Total_Sold < 50
+ORDER BY Total_Sold;
+#Insight: Shows products occupying shelf space but not selling.
+
+
+
+
+8#Total sales contribution by supplier
+SELECT 
+    sup.SupplierName,
+    ROUND(SUM(s.Quantity * p.UnitPrice), 2) AS Supplier_Revenue
+FROM Sales s
+JOIN Products p ON s.ProductID = p.ProductID
+JOIN Suppliers sup ON p.SupplierID = sup.SupplierID
+GROUP BY sup.SupplierName
+ORDER BY Supplier_Revenue DESC;
+#Insight: Identifies which suppliers’ products bring the most revenue.
